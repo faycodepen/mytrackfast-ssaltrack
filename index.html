@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TrackFast — Estimate & Track</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">ST</div>
+        <div>
+          <h1>PT Surabaya Shipping & Logistics</h1>
+          <p class="lead">Realtime export/import estimator & tracker (demo)</p>
+        </div>
+      </div>
+      <div class="chip" id="routeChip">Surabaya → Singapore demo</div>
+    </header>
+
+    <main class="grid">
+      <!-- form -->
+      <section class="card">
+        <h2>Create Shipment</h2>
+        <p class="small">Choose route, cargo type, container size or weight. Get instant estimate and start simulated tracking.</p>
+
+        <div class="row">
+          <div class="col">
+            <label>From</label>
+            <select id="from">
+              <option value="surabaya" selected>Surabaya, ID (SUB)</option>
+              <option value="jakarta">Jakarta, ID (JKT)</option>
+              <option value="medan">Medan, ID (KNO)</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>To</label>
+            <select id="to">
+              <!-- Asia -->
+              <optgroup label="Asia">
+                <option value="singapore" selected>Singapore (SGP)</option>
+                <option value="kuala_lumpur">Kuala Lumpur (KUL)</option>
+                <option value="bangkok">Bangkok (BKK)</option>
+                <option value="tokyo">Tokyo (NRT)</option>
+                <option value="seoul">Seoul (ICN)</option>
+                <option value="manila">Manila (MNL)</option>
+                <option value="hong_kong">Hong Kong (HKG)</option>
+                <option value="jakarta">Jakarta, ID (JKT)</option>
+                <option value="dubai">Dubai (DXB)</option>
+              </optgroup>
+
+              <!-- Middle East -->
+              <optgroup label="Middle East">
+                <option value="doha">Doha (DOH)</option>
+                <option value="riyadh">Riyadh (RUH)</option>
+                <option value="jeddah">Jeddah (JED)</option>
+              </optgroup>
+
+              <!-- Europe -->
+              <optgroup label="Europe">
+                <option value="rotterdam">Rotterdam (RTM)</option>
+                <option value="hamburg">Hamburg (HAM)</option>
+                <option value="antwerp">Antwerp (ANR)</option>
+                <option value="london">London (LHR)</option>
+                <option value="paris">Paris (CDG)</option>
+              </optgroup>
+
+              <!-- Americas -->
+              <optgroup label="Americas">
+                <option value="los_angeles">Los Angeles (LAX)</option>
+                <option value="new_york">New York (NYC)</option>
+                <option value="vancouver">Vancouver (YVR)</option>
+                <option value="toronto">Toronto (YYZ)</option>
+                <option value="mexico_city">Mexico City (MEX)</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div class="col">
+            <label>Cargo type</label>
+            <select id="cargoType">
+              <option value="container">Containerized (FCL)</option>
+              <option value="ltl">Less-than-container / LCL</option>
+              <option value="air">Air Freight (kg)</option>
+              <option value="small">Small Cargo / Courier (parcel)</option>
+            </select>
+          </div>
+
+          <div class="col" id="containerSizeWrap">
+            <label>Container size</label>
+            <select id="containerSize">
+              <option value="20">20' GP</option>
+              <option value="40">40' GP</option>
+              <option value="40hc">40' HC</option>
+            </select>
+          </div>
+
+          <div class="col" id="weightWrap" style="display:none">
+            <label id="weightLabel">Weight (kg)</label>
+            <input id="weight" type="number" min="0" value="1000" />
+          </div>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <div class="row">
+          <div class="col">
+            <label>Incoterms</label>
+            <select id="incoterm">
+              <option value="FOB">FOB</option>
+              <option value="CIF">CIF</option>
+              <option value="CNF">CNF</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>Payment</label>
+            <select id="payment">
+              <option value="TT">TT</option>
+              <option value="LC">L/C</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>Service</label>
+            <select id="service">
+              <option value="standard">Standard (economy)</option>
+              <option value="express">Express (faster)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <div class="card small-card">
+          <label class="small">Add additional cost (port, customs, insurance...)</label>
+          <div class="add-cost">
+            <input id="addLabel" type="text" placeholder="Label e.g. Port handling" />
+            <input id="addValue" type="number" placeholder="Amount (USD)" />
+            <button class="secondary" id="addBtn">Add</button>
+          </div>
+          <div id="extrasList" style="margin-top:8px"></div>
+        </div>
+
+        <div class="row controls" style="margin-top:8px">
+          <button id="estimateBtn">Estimate Cost</button>
+          <button id="startTrack" class="secondary">Start Tracking (simulate)</button>
+          <button id="reset" class="secondary">Reset</button>
+        </div>
+      </section>
+
+      <!-- right column: estimate & tracking -->
+      <aside class="card h-100">
+        <h3>Estimate</h3>
+        <div class="estimate" id="estimateArea">
+          <div class="breakdown" id="breakdown">
+            <div class="line"><div class="muted">Freight</div><div id="freightVal">-</div></div>
+            <div class="line"><div class="muted">Trucking / Local</div><div id="truckVal">-</div></div>
+            <div class="line"><div class="muted">Port & customs</div><div id="portVal">-</div></div>
+            <div class="line"><div class="muted">Insurance</div><div id="insVal">-</div></div>
+            <div class="line"><div class="muted">Other extras</div><div id="extrasVal">-</div></div>
+            <div class="line total"><div>Total (est.)</div><div id="totalVal">-</div></div>
+          </div>
+
+          <div style="height:8px"></div>
+
+          <h3>Realtime Tracking (simulated)</h3>
+          <div class="timeline">
+            <div class="progress"><div class="bar" id="progressBar"></div></div>
+            <div class="muted small" id="statusText">No active tracking</div>
+            <div id="events"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="muted">Demo: Surabaya — distances & prices are illustrative. Adjust rates in <code>app.js</code>.</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
